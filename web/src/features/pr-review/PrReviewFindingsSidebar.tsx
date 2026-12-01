@@ -58,6 +58,7 @@ export type PrReviewFindingsSidebarProps = {
   onSelectDraftComment: (comment: GitHubPrReviewDraftComment) => void;
   onSelectFinding: (finding: NeonReviewFinding) => void;
   review: PrReviewRecord | null;
+  reviewerUnavailableMessage?: string;
   reviewerCommandSelection?: PrReviewerCommandSelection | null;
   reviewThreads: GitHubPullRequestReviewThread[];
   selectedAnnotationId: string | null;
@@ -132,6 +133,7 @@ export function PrReviewFindingsSidebar({
         review={props.review}
         tour={props.tour}
         tourClosed={props.tourClosed}
+        unavailableMessage={props.reviewerUnavailableMessage}
       />
     </section>
   ) : null;
@@ -233,6 +235,7 @@ export function PrReviewFindingsSidebar({
           review={props.review}
           tour={props.tour}
           tourClosed={props.tourClosed}
+          unavailableMessage={props.reviewerUnavailableMessage}
           activeTourStepId={props.activeTourStepId}
           onActivateTourStep={props.onActivateTourStep}
           onAskTourStep={props.onAskTourStep}

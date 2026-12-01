@@ -193,23 +193,29 @@ const maxLazyHunkLoadsPerMove = 8;
 
 export function GitHubPrReview({
   initialPath = null,
+  initialReviewedPr,
   mode = 'embedded',
   pr: incomingPr,
   reviewThreadsActivityVersion,
 }: {
   initialPath?: string | null;
+  initialReviewedPr?: GitHubPullRequest;
   mode?: GitHubPrReviewMode;
   pr: GitHubPullRequest;
   reviewThreadsActivityVersion?: string | null;
 }) {
   const queryClient = useQueryClient();
-  const [pr, setAppliedPr] = useState(incomingPr);
+  const [pr, setAppliedPr] = useState(initialReviewedPr ?? incomingPr);
+  const [holdReviewedRevision, setHoldReviewedRevision] = useState(
+    Boolean(initialReviewedPr),
+  );
   const appliedPrRevisionKey = githubPullRequestRevisionKey(pr);
   const incomingPrRevisionKey = githubPullRequestRevisionKey(incomingPr);
+  const isSamePr =
+    incomingPr.repo.toLowerCase() === pr.repo.toLowerCase() &&
+    incomingPr.number === pr.number;
   const hasAvailableRevision =
-    incomingPr.repo === pr.repo &&
-    incomingPr.number === pr.number &&
-    incomingPrRevisionKey !== appliedPrRevisionKey;
+    isSamePr && incomingPrRevisionKey !== appliedPrRevisionKey;
   const filesQuery = useGitHubPullRequestFileList(pr);
   const threadsQuery = useGitHubPrReviewThreads(
     pr,
@@ -1735,6 +1741,7 @@ export function GitHubPrReview({
       }
       if (nextPath) setActivePath(nextPath);
       setAppliedPr(incomingPr);
+      setHoldReviewedRevision(false);
     } catch (error) {
       setStatusMessage(
         `The available revision could not be applied: ${queryErrorMessage(error)}`,
@@ -1764,13 +1771,14 @@ export function GitHubPrReview({
   const previousNavigationTargets = useRef<readonly ReviewCursorTarget[]>([]);
 
   useEffect(() => {
-    if (incomingPr.repo !== pr.repo || incomingPr.number !== pr.number) {
+    if (!isSamePr) {
       refreshOrientationRef.current = null;
       setAppliedPr(incomingPr);
+      setHoldReviewedRevision(false);
       return;
     }
     if (!hasAvailableRevision && incomingPr !== pr) setAppliedPr(incomingPr);
-  }, [hasAvailableRevision, incomingPr, pr]);
+  }, [hasAvailableRevision, incomingPr, isSamePr, pr]);
 
   useEffect(() => {
     if (!hasAvailableRevision) {
@@ -1781,6 +1789,7 @@ export function GitHubPrReview({
       !shouldAutomaticallyApplyGitHubRevision({
         attemptedRevisionKey: automaticRefreshAttemptRevisionRef.current,
         candidateRevisionKey: incomingPrRevisionKey,
+        holdReviewedRevision,
         isApplyingRevision,
         safety: refreshSafety,
       })
@@ -1791,6 +1800,7 @@ export function GitHubPrReview({
   }, [
     applyAvailableRevision,
     hasAvailableRevision,
+    holdReviewedRevision,
     incomingPrRevisionKey,
     isApplyingRevision,
     refreshSafety,
@@ -2799,7 +2809,14 @@ export function GitHubPrReview({
     onSelectDraftComment: showDraftComment,
     onSelectFinding: selectNeonFinding,
     onShowWhy: showWhy,
-    review: appliedReviewerRecord,
+    review: exactReviewerRecord,
+    reviewerUnavailableMessage: reviewRecord
+      ? 'The saved Neon review is for a different revision of this PR.'
+      : reviewRecordQuery.isError
+        ? 'Could not load the saved Neon review.'
+        : reviewRecordQuery.isPending
+          ? 'Looking up the saved Neon review…'
+          : undefined,
     reviewerCommandSelection:
       activePath && selectedContext.selectedLines
         ? { path: activePath, selection: selectedContext.selectedLines }
@@ -2904,11 +2921,13 @@ export function GitHubPrReview({
                   } else {
                     restartReview.mutate(reviewRecord.id, {
                       onError: (error) => failOperation(operationToken, error),
-                      onSuccess: () =>
+                      onSuccess: () => {
+                        setHoldReviewedRevision(false);
                         finishOperation(
                           operationToken,
                           'Neon review restarted.',
-                        ),
+                        );
+                      },
                     });
                   }
                 }}

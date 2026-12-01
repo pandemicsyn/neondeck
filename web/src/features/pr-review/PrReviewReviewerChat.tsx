@@ -457,6 +457,7 @@ export function PrReviewReviewerChat({
   onSubmissionSettled,
   onSendMessage,
   request = null,
+  unavailableMessage = 'Run Neon on this PR to open a reviewer conversation.',
 }: {
   commandSelection?: PrReviewerCommandSelection | null;
   isLocked?: boolean;
@@ -484,6 +485,7 @@ export function PrReviewReviewerChat({
   ) => void;
   onSendMessage?: (message: string) => void;
   request?: PrReviewReviewerRequest | null;
+  unavailableMessage?: string;
 }) {
   const conversationStore = useContext(ReviewerConversationContext);
   const conversation = useSyncExternalStore(
@@ -498,9 +500,7 @@ export function PrReviewReviewerChat({
   useEffect(() => setInput(''), [composerIdentity]);
 
   if (!review) {
-    return (
-      <ReviewerUnavailable copy="Run Neon on this PR to open a reviewer conversation." />
-    );
+    return <ReviewerUnavailable copy={unavailableMessage} />;
   }
   if (review.status === 'reviewing') {
     return (

@@ -870,6 +870,7 @@ function readReviewPopoutRoute(): ReviewPopoutRoute {
     target: {
       repo,
       number,
+      openReviewedRevision: params.get('reviewed') === '1',
       headSha: params.get('head')?.trim() || null,
       baseSha: params.get('base')?.trim() || null,
       baseRef: params.get('baseRef')?.trim() || null,

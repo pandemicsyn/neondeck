@@ -102,12 +102,8 @@ describe('PR review briefing', () => {
   });
 
   it('renders an approval briefing from the persisted overview and live draft', () => {
-    renderBriefing(
-      root,
-      reviewFixture('approve'),
-      draftFixture(),
-      actionFixture(),
-    );
+    const review = reviewFixture('approve');
+    renderBriefing(root, review, draftFixture(), actionFixture());
 
     expect(container.textContent).toContain('REVIEW BRIEFING');
     expect(container.textContent).toContain('✓ RECOMMEND APPROVE');
@@ -134,7 +130,9 @@ describe('PR review briefing', () => {
       [...container.querySelectorAll<HTMLAnchorElement>('a')]
         .find((link) => link.textContent === 'Ask Neon in the workbench →')
         ?.getAttribute('href'),
-    ).toBe('/review?repo=owner%2Frepo&number=1');
+    ).toBe(
+      '/review?repo=owner%2Frepo&number=1&reviewed=1&head=head123456789&base=base123&baseRef=main',
+    );
     act(() =>
       [
         ...container.querySelectorAll<HTMLButtonElement>(
@@ -143,11 +141,17 @@ describe('PR review briefing', () => {
       ].forEach((button) => button.click()),
     );
     expect(container.textContent).toContain('Live draft body');
-    expect(
-      [...container.querySelectorAll('a')].filter(
-        (link) => link.textContent === 'open in diff',
-      ),
-    ).toHaveLength(2);
+    const diffLinks = [...container.querySelectorAll('a')].filter(
+      (link) => link.textContent === 'open in diff',
+    );
+    expect(diffLinks).toHaveLength(2);
+    for (const link of diffLinks) {
+      const params = new URL(link.href).searchParams;
+      expect(params.get('reviewed')).toBe('1');
+      expect(params.get('head')).toBe(review.headSha);
+      expect(params.get('base')).toBe(review.baseSha);
+      expect(params.get('path')).toBeTruthy();
+    }
     expect(container.textContent).toContain('+ add a note with your approval');
     expect(container.querySelector('iframe')).toBeNull();
   });
@@ -209,7 +213,9 @@ describe('PR review briefing', () => {
       [...container.querySelectorAll<HTMLAnchorElement>('a')]
         .find((link) => link.textContent === 'Open workbench →')
         ?.getAttribute('href'),
-    ).toBe('/review?repo=owner%2Frepo&number=1');
+    ).toBe(
+      '/review?repo=owner%2Frepo&number=1&reviewed=1&head=head123456789&base=base123&baseRef=main',
+    );
     act(() =>
       [...container.querySelectorAll('button')]
         .find((button) => button.textContent?.startsWith('EVERYTHING'))
