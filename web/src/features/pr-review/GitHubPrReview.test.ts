@@ -411,6 +411,19 @@ describe('GitHubPrReview helpers', () => {
     ).toBe(false);
   });
 
+  it('holds the reviewed revision when only the live base has changed', () => {
+    const safety = evaluateReviewRefreshSafety({});
+    expect(
+      shouldAutomaticallyApplyGitHubRevision({
+        attemptedRevisionKey: null,
+        candidateRevisionKey: 'git-commit:new-base:same-head',
+        holdReviewedRevision: true,
+        isApplyingRevision: false,
+        safety,
+      }),
+    ).toBe(false);
+  });
+
   it('does not automatically retry the same failed revision refresh', () => {
     const safety = evaluateReviewRefreshSafety({});
 

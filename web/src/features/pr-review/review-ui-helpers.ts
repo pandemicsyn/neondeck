@@ -199,16 +199,19 @@ export function observePrReviewTourGeneration(
 export function shouldAutomaticallyApplyGitHubRevision({
   attemptedRevisionKey,
   candidateRevisionKey,
+  holdReviewedRevision = false,
   isApplyingRevision,
   safety,
 }: {
   attemptedRevisionKey: string | null;
   candidateRevisionKey: string;
+  holdReviewedRevision?: boolean;
   isApplyingRevision: boolean;
   safety: ReviewRefreshSafety;
 }) {
   return (
     safety.safe &&
+    !holdReviewedRevision &&
     !isApplyingRevision &&
     attemptedRevisionKey !== candidateRevisionKey
   );
