@@ -1,4 +1,3 @@
-import { BriefingNarrative } from '../../components/BriefingNarrative';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type {
@@ -247,7 +246,7 @@ export function PrReviewBriefing({
           </button>
           <a
             className="border border-line px-2 py-1.5 text-muted hover:border-primary hover:text-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            href={review.reviewUrl}
+            href={workbenchHref(review)}
             rel="noreferrer"
             target="_blank"
           >
@@ -349,7 +348,12 @@ export function PrReviewBriefing({
           <SectionLabel>
             {needsHuman ? 'What makes this hard' : 'Why I think this is safe'}
           </SectionLabel>
-          <BriefingNarrative>{overview.summary}</BriefingNarrative>
+          <MarkdownMessage
+            className="mt-3 max-w-[78ch]"
+            style={{ fontSize: '16.5px', lineHeight: 1.7, textWrap: 'pretty' }}
+          >
+            {overview.summary}
+          </MarkdownMessage>
           <div className="mt-5 flex flex-wrap items-center gap-2 font-mono text-[10px]">
             {needsHuman ? (
               <>
@@ -370,7 +374,7 @@ export function PrReviewBriefing({
             ) : (
               <a
                 className="inline-flex min-h-8 items-center border border-primary px-3 py-1.5 font-semibold text-primary no-underline hover:bg-soft focus:outline-none focus:ring-1 focus:ring-primary"
-                href={review.reviewUrl}
+                href={workbenchHref(review)}
                 rel="noreferrer"
                 target="_blank"
               >
@@ -514,7 +518,7 @@ export function PrReviewBriefing({
               </p>
               <a
                 className="mt-3 inline-flex min-h-8 items-center border border-line px-2.5 py-1.5 font-mono text-[10px] text-ink no-underline hover:border-primary hover:text-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                href={review.reviewUrl}
+                href={workbenchHref(review)}
                 rel="noreferrer"
                 target="_blank"
               >
@@ -688,7 +692,7 @@ export function PrReviewBriefing({
           {needsHuman && !submitted && !submitting ? (
             <a
               className="inline-flex min-h-9 items-center border border-primary px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.04em] text-primary no-underline hover:bg-soft focus:outline-none focus:ring-1 focus:ring-primary"
-              href={review.reviewUrl}
+              href={workbenchHref(review)}
               rel="noreferrer"
               target="_blank"
             >
@@ -699,7 +703,7 @@ export function PrReviewBriefing({
             <>
               <a
                 className="inline-flex min-h-9 items-center border border-line px-3 py-1.5 text-muted no-underline hover:border-primary hover:text-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                href={review.reviewUrl}
+                href={workbenchHref(review)}
                 rel="noreferrer"
                 target="_blank"
               >
@@ -854,7 +858,7 @@ function DraftCommentCard({
             {actionError}
           </p>
         ) : null}
-        <CardActions href={diffHref(review, comment.path)}>
+        <CardActions href={workbenchHref(review, comment.path)}>
           {actions ? (
             <>
               <button
@@ -996,7 +1000,7 @@ function ReportOnlyFindingCard({
             ) : null}
           </>
         ) : null}
-        <CardActions href={diffHref(review, finding.path)}>
+        <CardActions href={workbenchHref(review, finding.path)}>
           {actions && finding.line && finding.side ? (
             <button
               className={cardActionClass}
@@ -1200,6 +1204,14 @@ function severityRank(severity: Severity | null | undefined) {
           : 4;
 }
 
-function diffHref(review: PrReviewRecord, path: string) {
-  return `${review.reviewUrl}&path=${encodeURIComponent(path)}`;
+function workbenchHref(review: PrReviewRecord, path?: string) {
+  const url = new URL(review.reviewUrl, window.location.origin);
+  if (review.status === 'ready' && review.headSha && review.baseSha) {
+    url.searchParams.set('reviewed', '1');
+    url.searchParams.set('head', review.headSha);
+    url.searchParams.set('base', review.baseSha);
+    if (review.baseRef) url.searchParams.set('baseRef', review.baseRef);
+  }
+  if (path) url.searchParams.set('path', path);
+  return `${url.pathname}${url.search}`;
 }

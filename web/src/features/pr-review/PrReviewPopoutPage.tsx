@@ -13,6 +13,7 @@ import { GitHubPrReview } from './GitHubPrReview';
 export type ReviewPopoutTarget = {
   repo: string;
   number: number;
+  openReviewedRevision?: boolean;
   headSha?: string | null;
   baseSha?: string | null;
   baseRef?: string | null;
@@ -56,6 +57,15 @@ export function PrReviewPopoutPage({
     [queryClient, target.number, target.repo],
   );
   const pullRequest = prQuery.data ?? optimisticPullRequest(target);
+  const initialReviewedPr =
+    target.openReviewedRevision && target.headSha && target.baseSha
+      ? {
+          ...pullRequest,
+          headSha: target.headSha,
+          baseSha: target.baseSha,
+          baseRef: target.baseRef ?? null,
+        }
+      : undefined;
   const style = {
     '--deck-text-scale': appearance.textScale.toString(),
   } as CSSProperties;
@@ -76,6 +86,7 @@ export function PrReviewPopoutPage({
       ) : null}
       <GitHubPrReview
         initialPath={target.initialPath}
+        initialReviewedPr={initialReviewedPr}
         mode="standalone"
         pr={pullRequest}
         reviewThreadsActivityVersion={prQuery.data?.updatedAt ?? null}
