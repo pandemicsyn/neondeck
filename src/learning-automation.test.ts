@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addWorkflowSummary } from './modules/app-state';
 import {
   readAutomationHealth,
@@ -16,6 +16,7 @@ import { ensureRuntimeHome, runtimePaths } from './runtime-home';
 const tempRoots: string[] = [];
 
 afterEach(async () => {
+  vi.useRealTimers();
   await Promise.all(
     tempRoots
       .splice(0)
@@ -116,9 +117,10 @@ describe('learning automation context', () => {
   });
 
   it('computes automation health rates from fixture rows', async () => {
+    const now = '2026-07-06T12:00:00.000Z';
+    vi.setSystemTime(new Date(now));
     const paths = runtimePaths(await tempHome());
     await ensureRuntimeHome(paths);
-    const now = '2026-07-06T12:00:00.000Z';
     seedReviewAssistRows(paths.neondeckDatabase, now);
     seedRevisionRows(paths.neondeckDatabase, now);
     seedScheduledTaskRows(paths.neondeckDatabase, now);
@@ -242,9 +244,10 @@ describe('learning automation context', () => {
   });
 
   it('keeps docs drift health tied to the report creation cohort', async () => {
+    const now = '2026-07-06T12:00:00.000Z';
+    vi.setSystemTime(new Date(now));
     const paths = runtimePaths(await tempHome());
     await ensureRuntimeHome(paths);
-    const now = '2026-07-06T12:00:00.000Z';
     const currentActed = await writeHealthReport(paths, {
       kind: 'docs-drift',
       title: 'Current acted docs drift',
