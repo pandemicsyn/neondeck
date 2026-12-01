@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.0-beta.46
+
+### Minor Changes
+
+- [#495](https://github.com/pandemicsyn/neondeck/pull/495) [`8dd443a`](https://github.com/pandemicsyn/neondeck/commit/8dd443ac9a39b606cc62ca1c3548676b9e0b1a9b) Thanks [@pandemicsyn](https://github.com/pandemicsyn)! - Remove the experimental software factory, including task intake, planning, coding, validation, and draft PR delivery. Existing runtime databases are backed up before the migration removes factory tables.
+
+### Patch Changes
+
+- [#412](https://github.com/pandemicsyn/neondeck/pull/412) [`6bebbcc`](https://github.com/pandemicsyn/neondeck/commit/6bebbccc48de0333f52667462810734ee82b0d04) Thanks [@pandemicsyn](https://github.com/pandemicsyn)! - Keep chat positioned correctly as content resizes, preserve newer drafts when a send finishes, and allow multiline messages to expand and scroll.
+
+- [#389](https://github.com/pandemicsyn/neondeck/pull/389) [`1304949`](https://github.com/pandemicsyn/neondeck/commit/13049498d457257626af80483d68e0aa8110ad68) Thanks [@pandemicsyn](https://github.com/pandemicsyn)! - Isolate GitHub cache invalidation by token and preserve newer conditional-read results when concurrent responses finish out of order.
+
+- [#504](https://github.com/pandemicsyn/neondeck/pull/504) [`dbc01bd`](https://github.com/pandemicsyn/neondeck/commit/dbc01bdf33f0e51ab4724fedc7f8a25ded907179) Thanks [@pandemicsyn](https://github.com/pandemicsyn)! - Open the workbench from a review briefing on the revision Neon reviewed, so follow-up questions can reuse the saved review when the PR has moved on. Show clearer reviewer messages while a review is loading or belongs to a different revision.
+
+- [#505](https://github.com/pandemicsyn/neondeck/pull/505) [`b274b93`](https://github.com/pandemicsyn/neondeck/commit/b274b9381516336498f8a31de8d75fcb49563cd7) Thanks [@pandemicsyn](https://github.com/pandemicsyn)! - Update runtime and dashboard dependencies to patched versions, including Hono, the MCP SDKs, and the HTTP client used by the sandbox.
+
+- [#389](https://github.com/pandemicsyn/neondeck/pull/389) [`1304949`](https://github.com/pandemicsyn/neondeck/commit/13049498d457257626af80483d68e0aa8110ad68) Thanks [@pandemicsyn](https://github.com/pandemicsyn)! - Evict GitHub conditional-read cache entries after provider or network failures without removing newer successful results from concurrent reads.
+
 ## 1.0.0-beta.45
 
 ### Patch Changes
