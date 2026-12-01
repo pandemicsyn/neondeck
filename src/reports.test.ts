@@ -4,7 +4,7 @@ import { readFile, readdir, rm, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_BOOTSTRAP_SOURCE } from '../shared/theme-bootstrap';
 import { renderReportHtml } from './lib/report-html';
 import {
@@ -21,6 +21,7 @@ import { runtimePaths } from './runtime-home';
 const tempRoots: string[] = [];
 
 afterEach(async () => {
+  vi.useRealTimers();
   await Promise.all(
     tempRoots
       .splice(0)
@@ -80,6 +81,7 @@ describe('reports', () => {
   });
 
   it('excludes first-class report kinds before applying the list limit', async () => {
+    vi.setSystemTime(new Date('2026-07-05T13:00:00.000Z'));
     const paths = runtimePaths(await tempDir());
     await writeReport(
       reportInput('hygiene', 'linked report', '2026-07-05T12:00:00.000Z'),
@@ -96,6 +98,7 @@ describe('reports', () => {
   });
 
   it('prunes reports by kind limit and age with matching files', async () => {
+    vi.setSystemTime(new Date('2026-07-02T00:00:00.000Z'));
     const paths = runtimePaths(await tempDir());
     const first = await writeReport(
       reportInput('ci-fix', 'first', '2026-07-01T00:00:00.000Z'),
