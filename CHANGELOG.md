@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.47
+
+### Patch Changes
+
+- [#508](https://github.com/pandemicsyn/neondeck/pull/508) [`3531cd5`](https://github.com/pandemicsyn/neondeck/commit/3531cd52a3c7e296b32d76c000c5642e9cb1526e) Thanks [@pandemicsyn](https://github.com/pandemicsyn)! - Publish the dependency security updates and review workbench fixes from the skipped beta.46 release, plus a patched version of cross-spawn.
+
 ## 1.0.0-beta.46
 
 ### Minor Changes
