@@ -12,13 +12,13 @@
     "preview": "astro preview --host 127.0.0.1 --port 4321"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "astro": "7.4.7",
-    "cookie": "^2.0.1",
-    "mermaid": "^12.4.0"
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "7.4.14",
+    "cookie": "^2.0.2",
+    "mermaid": "^12.4.1"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "wrangler": "^4.128.0"
+    "wrangler": "^4.170.0"
   }
 }
